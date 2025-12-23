@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weiterleitung zur Studie</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
+    .card { border: 1px solid #ddd; border-radius: 14px; padding: 18px; }
+    .muted { color: #555; }
+    .btnrow { display:flex; flex-wrap:wrap; gap:10px; margin-top: 14px; }
+    a.btn {
+      display:inline-block; padding:12px 14px; border-radius:12px; border:1px solid #111;
+      text-decoration:none; color:#111; font-weight:600;
+    }
+    a.btn.secondary { border-color:#999; color:#333; font-weight:600; }
+    code { background:#f6f6f6; padding:2px 6px; border-radius:6px; }
+    ol { padding-left: 18px; }
+    .small { font-size: 0.95rem; }
+  </style>
+</head>
+
+<body>
+  <h1>Weiterleitung zur Studie…</h1>
+
+  <div class="card">
+    <p class="muted">
+      Du wirst automatisch weitergeleitet. Falls das nicht klappt, nutze den Button.
+    </p>
+
+    <div class="btnrow">
+      <a class="btn" id="openBtn" href="#" target="_blank" rel="noopener">Studie öffnen</a>
+      <a class="btn secondary" id="copyBtn" href="#">Link kopieren</a>
+    </div>
+
+    <div id="help" style="display:none; margin-top: 18px;">
+      <h2 style="margin-bottom:8px;">Falls es auf Android nicht klappt</h2>
+      <ol class="small">
+        <li>Bitte öffne den Link in <b>Google Chrome</b> (nicht in Samsung Internet / In-App-Browser).</li>
+        <li>Im Play Store aktualisieren: <b>Google Chrome</b> und <b>Android System WebView</b>, dann Handy neu starten.</li>
+        <li>VPN / Werbeblocker / Datensparen testweise deaktivieren.</li>
+        <li>Mobile Daten statt WLAN testen (oder umgekehrt).</li>
+      </ol>
+      <p class="muted small">
+        Tipp: Wenn du den Link aus WhatsApp/Instagram öffnest, wird oft ein In-App-Browser genutzt. Dann besser:
+        <b>Link kopieren</b> → in Chrome einfügen.
+      </p>
+    </div>
+
+    <p class="muted small" id="status" style="margin-top:14px;"></p>
+  </div>
+
+  <script>
+    // Ziel-URL (deine gewünschte Kuakua-Seite)
+    const TARGET = "https://kuakua.app/experiment/brown-peterson-task";
+
+    // Button-Link setzen
+    const openBtn = document.getElementById("openBtn");
+    openBtn.href = TARGET;
+
+    // Copy-to-clipboard
+    const copyBtn = document.getElementById("copyBtn");
+    const status = document.getElementById("status");
+
+    copyBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      try {
+        await navigator.clipboard.writeText(TARGET);
+        status.textContent = "Link kopiert. Bitte in Google Chrome einfügen.";
+      } catch {
+        // Fallback (ältere Browser)
+        const tmp = document.createElement("textarea");
+        tmp.value = TARGET;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+        status.textContent = "Link kopiert. Bitte in Google Chrome einfügen.";
+      }
+    });
+
+    // Auto-Weiterleitung (same-tab)
+    // Wenn Browser/Netzwerk blockiert, bleibt User hier -> dann zeigen wir Hilfe
+    window.location.replace(TARGET);
+
+    // Wenn nach 2.5s noch hier: Hilfe einblenden (typisch bei Android/WebView/Blockern)
+    setTimeout(() => {
+      document.getElementById("help").style.display = "block";
+      status.textContent = "Falls du hier hängen bleibst, nutze „Studie öffnen“ oder kopiere den Link in Chrome.";
+    }, 2500);
+  </script>
+</body>
+</html>
